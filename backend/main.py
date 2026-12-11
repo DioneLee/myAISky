@@ -43,6 +43,7 @@ class Weather(BaseModel):
     condition: str
     hourly_temps: list[float]
     fetched_at: str
+    source: str
 
 
 class WeatherLog(BaseModel):
@@ -116,8 +117,8 @@ def fetch_current_weather() -> Weather:
     """기상청 초단기실황(현재값) + 단기예보(하늘상태·오늘 시간별 기온)를 합친다."""
     now = datetime.now(KST)
     # 초단기실황: 매시 정각 발표, 40분 이후 조회 가능
-    ncst = {i["category"]: float(i["obsrValue"])
-            for i in kma_items("getUltraSrtNcst", (now - timedelta(minutes=40)).replace(minute=0), 20)}
+    ncst_base = (now - timedelta(minutes=40)).replace(minute=0)
+    ncst = {i["category"]: float(i["obsrValue"]) for i in kma_items("getUltraSrtNcst", ncst_base, 20)}
     # 단기예보: 전날 23시 발표분에 오늘 00~23시가 모두 들어 있다
     yesterday_23 = (now - timedelta(days=1)).replace(hour=23, minute=0)
     today = now.strftime("%Y%m%d")
@@ -135,6 +136,8 @@ def fetch_current_weather() -> Weather:
         condition=PTY_CODES.get(pty) or SKY_CODES.get(sky_now, f"SKY {sky_now}"),
         hourly_temps=hourly,
         fetched_at=now.strftime("%Y-%m-%d %H:%M:%S"),
+        source=(f"기상청 초단기실황 {ncst_base:%m-%d %H:%M} 발표(현재값) + "
+                f"단기예보 {yesterday_23:%m-%d %H:%M} 발표(하늘상태·시간별 기온)"),
     )
 
 
