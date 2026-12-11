@@ -136,7 +136,7 @@ def fetch_current_weather() -> Weather:
         condition=PTY_CODES.get(pty) or SKY_CODES.get(sky_now, f"SKY {sky_now}"),
         hourly_temps=hourly,
         fetched_at=now.strftime("%Y-%m-%d %H:%M:%S"),
-        source=(f"기상청 초단기실황 {ncst_base:%m-%d %H:%M} 발표(현재값) + "
+        source=(f"Korea Meteorological Administration (KMA) 초단기실황 {ncst_base:%m-%d %H:%M} 발표(현재값) + "
                 f"단기예보 {yesterday_23:%m-%d %H:%M} 발표(하늘상태·시간별 기온)"),
     )
 

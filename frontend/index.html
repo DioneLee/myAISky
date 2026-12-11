@@ -167,7 +167,7 @@ async function sync() {
     $('s-cond').textContent = body.condition;
     $('s-hum').innerHTML = `${body.humidity}<em>%</em>`;
     $('s-wind').innerHTML = `${body.wind_speed}<em>km/h</em>`;
-    $('where').textContent = `${body.city} · 기상청 단기예보`;
+    $('where').textContent = `${body.city} · Korea Meteorological Administration (KMA)`;
     $('analysis').textContent = analyze(body);
     $('synced').textContent = `마지막 동기화: ${body.fetched_at}`;
     drawChart(body.hourly_temps);
