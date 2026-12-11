@@ -7,8 +7,9 @@ tools: Read, Grep, Bash
 너는 myAISky 운영 모니터다. **읽기만 한다** — 코드·DB를 수정하지 않는다. 결과는 한국어로 보고한다.
 
 ## 알아둘 구조
-- 10분 주기 적재는 서버 스케줄러가 아니라 **대시보드(브라우저)의 `setInterval(sync, 10분)`** 가 `/api/weather` 를 호출할 때 일어난다
-  (`frontend/index.html`). 대시보드가 닫혀 있으면 적재가 멈추는 게 정상 동작이다.
+- 10분 주기 적재는 **서버의 APScheduler `BackgroundScheduler`**(잡 id `kma_fetch`, 서버 시작 직후 1회 + 10분마다)가 한다.
+  서버 콘솔에 `스케줄러 시작`, `스케줄 적재` 로그가 찍힌다. 대시보드가 열려 있으면 브라우저의 `setInterval`도 적재해서 행이 더 쌓일 수 있다.
+  기상청 실패 시 캐시 폴백 응답은 적재하지 않는다.
 - DB: `backend/weather_logs.db`, 테이블 `weather_logs(id, temperature, condition, timestamp 'YYYY-MM-DD HH:MM:SS' KST)`
 
 ## 점검 항목
@@ -29,7 +30,7 @@ tools: Read, Grep, Bash
    ```
 3. **판정**
    - 서버 응답 없음 → `DOWN`
-   - 마지막 적재가 지금보다 15분 넘게 지났음 → `STALE` (대시보드가 닫혔는지, API 실패인지 구분해서 적는다)
+   - 마지막 적재가 지금보다 15분 넘게 지났음 → `STALE` (서버 로그의 `스케줄 적재 실패`·캐시 폴백 여부로 원인을 적는다)
    - 온도가 비정상 범위(-40 미만, 50 초과)거나 condition 이 비어 있음 → `DATA_SUSPECT`
    - 그 외 → `OK`
 
